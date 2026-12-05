@@ -1,0 +1,27 @@
+name: Client maintenance validation
+on:
+  push:
+    branches: [ci/client-maintenance-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: libraries/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mcp-use/client build
+      - run: pnpm --filter @mcp-use/client test:run
+      - run: pnpm exec eslint packages/client/src/core/session.ts packages/client/src/transport/stdio.ts packages/client/tests/unit/transport/stdio-errlog.test.ts packages/client/tests/unit/transport/stdio-session-close.test.ts packages/client/tests/unit/transport/stdio-stderr-lifecycle.test.ts
+      - run: pnpm exec prettier --check packages/client/src/core/session.ts packages/client/src/transport/stdio.ts packages/client/tests/unit/transport/stdio-errlog.test.ts packages/client/tests/unit/transport/stdio-session-close.test.ts packages/client/tests/unit/transport/stdio-stderr-lifecycle.test.ts
